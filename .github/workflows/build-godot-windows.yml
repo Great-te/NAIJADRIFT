@@ -27,6 +27,7 @@ jobs:
           $godot = Get-ChildItem godot-bin -Filter "*_console.exe" | Select-Object -First 1
           if (-not $godot) { throw "Godot console executable not found" }
           $godotPath = $godot.FullName
+          "GODOT_PATH=$godotPath" >> $env:GITHUB_ENV
 
       - name: Download export templates
         shell: pwsh
@@ -45,7 +46,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
-          & $godotPath --headless --path "$PWD/godot" --export-release "Windows Desktop" "$PWD/build/NAIJA-DRIFT-3D.exe"
+          if (-not $env:GODOT_PATH -or -not (Test-Path $env:GODOT_PATH)) { throw "Godot executable path was not passed to the export step" }
+          & "$env:GODOT_PATH" --headless --path "$PWD/godot" --export-release "Windows Desktop" "$PWD/build/NAIJA-DRIFT-3D.exe"
           if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
 
       - name: Package game
