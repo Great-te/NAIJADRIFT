@@ -156,7 +156,7 @@ func _build_roadside_props() -> void:
 	var sign_mat := _mat(Color(0.03, 0.36, 0.22))
 	for z in range(-20, -int(ROAD_LENGTH), -42):
 		for side in [-1.0, 1.0]:
-			var x := side * 12.0
+			var x: float = float(side) * 12.0
 			_cylinder(self, 0.11, 5.5, Vector3(x, 2.55, float(z)), pole_mat, Vector3.UP)
 			_box(self, Vector3(2.7, 1.0, 0.14), Vector3(x, 4.7, float(z)), sign_mat, "LagosRoadSign")
 
