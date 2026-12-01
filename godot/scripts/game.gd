@@ -16,6 +16,8 @@ var game_started := false
 var game_over := false
 var is_paused := false
 var traffic: Array[Node3D] = []
+var lane_markings: Array[Node3D] = []
+var scenery: Array[Node3D] = []
 var pickups: Array[Node3D] = []
 var spawn_clock := 0.0
 var coin_clock := 0.0
@@ -123,7 +125,8 @@ func _build_world() -> void:
 		_box(self, Vector3(0.45, 0.24, ROAD_LENGTH), Vector3(side * (ROAD_WIDTH / 2 + 0.25), -0.04, -ROAD_LENGTH / 2), curb_mat, "RoadEdge")
 	for z in range(-int(ROAD_LENGTH), 0, 12):
 		for lane in [-1, 1]:
-			_box(self, Vector3(0.13, 0.035, 5.0), Vector3(lane * 3.0, -0.045, float(z)), lane_mat, "LaneMarking")
+			var stripe := _box(self, Vector3(0.13, 0.035, 5.0), Vector3(lane * 3.0, -0.045, float(z)), lane_mat, "LaneMarking")
+			lane_markings.append(stripe)
 	_build_city()
 	_build_roadside_props()
 
@@ -138,6 +141,7 @@ func _build_city() -> void:
 			var building := Node3D.new()
 			building.position = Vector3(side * rng.randf_range(17.0, 34.0), height / 2.0 - 0.2, z)
 			add_child(building)
+			scenery.append(building)
 			_box(building, Vector3(width, height, depth), Vector3.ZERO, _mat(palettes[rng.randi_range(0, palettes.size()-1)]), "LagosBuilding")
 			var roof_color := _mat(Color(0.18, 0.22, 0.24))
 			_box(building, Vector3(width + 0.3, 0.45, depth + 0.3), Vector3(0, height / 2.0, 0), roof_color, "Roof")
@@ -281,11 +285,23 @@ func _process(delta: float) -> void:
 	player.rotation.y = lerpf(player.rotation.y, -steering * 0.16, 5.0 * delta)
 	player.position.z = 7.0
 	distance += maxf(speed, 0.0) * delta
+	_scroll_world(delta)
 	score += int(maxf(speed, 0.0) * delta * 0.7)
 	_update_traffic(delta)
 	_update_pickups(delta)
 	_update_camera(delta)
 	_update_hud()
+
+func _scroll_world(delta: float) -> void:
+	var forward_motion := maxf(speed, 0.0) * delta
+	for stripe in lane_markings:
+		stripe.position.z += forward_motion * 0.92
+		if stripe.position.z > 16.0:
+			stripe.position.z -= ROAD_LENGTH
+	for building in scenery:
+		building.position.z += forward_motion * 0.38
+		if building.position.z > 45.0:
+			building.position.z -= ROAD_LENGTH
 
 func _update_camera(delta: float) -> void:
 	var target := Vector3(player.position.x * 0.55, 5.0, 16.5)
