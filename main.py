@@ -105,12 +105,12 @@ def draw_background(surface, night, distance, weather=False):
         sun_color = (255, 224, 147)
     pygame.draw.circle(surface, sun_color, (870, 105), 34 if not night else 22)
     # Distant Lagos skyline
-    random.seed(19)
+    skyline_rng = random.Random(19)
     for i in range(24):
         x = i * 49 - 12
-        h = random.randint(38, 105)
+        h = skyline_rng.randint(38, 105)
         col = (25, 48, 65) if night else (104, 119, 119)
-        pygame.draw.rect(surface, col, (x, ROAD_TOP - h, random.randint(28, 43), h))
+        pygame.draw.rect(surface, col, (x, ROAD_TOP - h, skyline_rng.randint(28, 43), h))
         if night:
             for wy in range(ROAD_TOP - h + 8, ROAD_TOP - 7, 17):
                 pygame.draw.rect(surface, (255, 205, 91), (x + 8, wy, 3, 5))
