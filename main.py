@@ -337,9 +337,9 @@ class Game:
         else:
             self.nitro = min(100, self.nitro + 8*dt)
         steer = 0
-        if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+        if keys[pygame.K_LEFT]:
             steer -= 1
-        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+        if keys[pygame.K_RIGHT]:
             steer += 1
         self.player_x += steer * (330 + self.speed*.38) * dt
         left, right = road_edges(self.player_y)
