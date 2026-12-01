@@ -19,20 +19,22 @@ A lightweight, offline-first arcade driving game inspired by Nigerian roads. Bui
 ## Requirements
 
 - Windows 10 or 11
-- Python 3.10 or newer
-- Pygame 2.5 or newer
+- Python 3.12 (64-bit)
+- Pygame 2.6.1
+
+Python 3.15 is currently too new for the Pygame Windows wheel used by this project. Use Python 3.12 for the easiest setup.
 
 ## Run on Windows
 
-1. Install Python from https://www.python.org/downloads/ (enable **Add Python to PATH**).
+1. Install Python from https://www.python.org/downloads/release/python-31210/ (install the Windows 64-bit installer).
 2. Download or clone this repository.
 3. Double-click `run_game.bat`.
 
 Or run manually:
 
 ```powershell
-py -m pip install -r requirements.txt
-py main.py
+py -3.12 -m pip install -r requirements.txt
+py -3.12 main.py
 ```
 
 ## Controls
