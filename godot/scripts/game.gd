@@ -14,6 +14,7 @@ var lives := 3
 var camera_mode := 0
 var game_started := false
 var game_over := false
+var is_paused := false
 var traffic: Array[Node3D] = []
 var pickups: Array[Node3D] = []
 var spawn_clock := 0.0
@@ -83,7 +84,7 @@ func _cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, mater
 	item.position = pos
 	item.material_override = material
 	if axis == Vector3(0, 0, 1):
-		item.rotation_degrees.x = 90
+		item.rotation_degrees.z = 90
 	parent.add_child(item)
 	return item
 
@@ -120,7 +121,7 @@ func _build_world() -> void:
 	_box(self, Vector3(ROAD_WIDTH, 0.22, ROAD_LENGTH), Vector3(0, -0.18, -ROAD_LENGTH / 2), asphalt, "AsphaltRoad")
 	for side in [-1.0, 1.0]:
 		_box(self, Vector3(0.45, 0.24, ROAD_LENGTH), Vector3(side * (ROAD_WIDTH / 2 + 0.25), -0.04, -ROAD_LENGTH / 2), curb_mat, "RoadEdge")
-	for z in range(-ROAD_LENGTH, 0, 12):
+	for z in range(-int(ROAD_LENGTH), 0, 12):
 		for lane in [-1, 1]:
 			_box(self, Vector3(0.13, 0.035, 5.0), Vector3(lane * 3.0, -0.045, float(z)), lane_mat, "LaneMarking")
 	_build_city()
@@ -129,7 +130,7 @@ func _build_world() -> void:
 func _build_city() -> void:
 	var palettes := [Color(0.64, 0.43, 0.29), Color(0.73, 0.67, 0.52), Color(0.42, 0.49, 0.52), Color(0.76, 0.72, 0.61), Color(0.48, 0.39, 0.32)]
 	for side in [-1.0, 1.0]:
-		for i in range(48):
+		for i in range(34):
 			var z := -float(i) * 18.0 - rng.randf_range(0.0, 12.0)
 			var width := rng.randf_range(7.0, 14.0)
 			var height := rng.randf_range(7.0, 34.0)
@@ -241,16 +242,21 @@ func _show_start() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ENTER and not game_started:
+			if game_over:
+				_restart_race()
 			game_started = true
 			game_over = false
+			is_paused = false
 			message.text = ""
 		elif event.keycode == KEY_C and game_started:
 			camera_mode = (camera_mode + 1) % 2
-		elif event.keycode == KEY_ESCAPE and game_started:
-			get_tree().paused = not get_tree().paused
+		elif event.keycode in [KEY_ESCAPE, KEY_P] and game_started:
+			is_paused = not is_paused
+			message.text = "PAUSED\\nPress P or ESC to continue" if is_paused else ""
+
 
 func _process(delta: float) -> void:
-	if not game_started or game_over:
+	if not game_started or game_over or is_paused:
 		return
 	var throttle := Input.is_action_pressed("accelerate")
 	var braking := Input.is_action_pressed("brake")
@@ -284,7 +290,7 @@ func _process(delta: float) -> void:
 func _update_camera(delta: float) -> void:
 	var target := Vector3(player.position.x * 0.55, 5.0, 16.5)
 	if camera_mode == 1:
-		target = Vector3(player.position.x, 2.3, 7.2)
+		target = Vector3(player.position.x, 1.55, 5.1)
 		camera.fov = lerpf(camera.fov, 82.0, 3.0 * delta)
 	else:
 		camera.fov = lerpf(camera.fov, 72.0 + speed * 0.06, 2.0 * delta)
@@ -341,6 +347,25 @@ func _update_pickups(delta: float) -> void:
 		elif coin.position.z > 24.0:
 			pickups.erase(coin)
 			coin.queue_free()
+
+func _restart_race() -> void:
+	speed = 0.0
+	distance = 0.0
+	score = 0
+	coins = 0
+	nitro = 100.0
+	lives = 3
+	camera_mode = 0
+	is_paused = false
+	spawn_clock = 0.0
+	coin_clock = 0.0
+	for vehicle in traffic:
+		vehicle.queue_free()
+	traffic.clear()
+	for coin in pickups:
+		coin.queue_free()
+	pickups.clear()
+	player.position = Vector3(0, 0, 7)
 
 func _crash() -> void:
 	lives -= 1
