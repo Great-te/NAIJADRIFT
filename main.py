@@ -97,36 +97,44 @@ def draw_gradient(surface, top, bottom):
         c = tuple(int(lerp(top[i], bottom[i], t)) for i in range(3))
         pygame.draw.line(surface, c, (0, y), (WIDTH, y))
 
+BACKGROUND_CACHE = {}
+
 def draw_background(surface, night, distance, weather=False):
+    # The skyline and sky are static, so render them once for smooth play on
+    # modest laptops instead of redrawing hundreds of gradient lines each frame.
+    key = bool(night)
+    cached = BACKGROUND_CACHE.get(key)
+    if cached is not None:
+        surface.blit(cached, (0, 0))
+        return
+    layer = pygame.Surface((WIDTH, HEIGHT))
     if night:
-        draw_gradient(surface, (8, 15, 38), (35, 47, 59))
+        draw_gradient(layer, (8, 15, 38), (35, 47, 59))
         sun_color = (222, 230, 255)
     else:
-        draw_gradient(surface, (63, 163, 220), (220, 183, 115))
+        draw_gradient(layer, (63, 163, 220), (220, 183, 115))
         sun_color = (255, 224, 147)
-    pygame.draw.circle(surface, sun_color, (870, 105), 34 if not night else 22)
-    # Distant Lagos skyline
+    pygame.draw.circle(layer, sun_color, (870, 105), 34 if not night else 22)
     skyline_rng = random.Random(19)
     for i in range(24):
         x = i * 49 - 12
         h = skyline_rng.randint(38, 105)
         col = (25, 48, 65) if night else (104, 119, 119)
-        pygame.draw.rect(surface, col, (x, ROAD_TOP - h, skyline_rng.randint(28, 43), h))
+        pygame.draw.rect(layer, col, (x, ROAD_TOP - h, skyline_rng.randint(28, 43), h))
         if night:
             for wy in range(ROAD_TOP - h + 8, ROAD_TOP - 7, 17):
-                pygame.draw.rect(surface, (255, 205, 91), (x + 8, wy, 3, 5))
-    # Roadside ground
-    pygame.draw.rect(surface, (30, 83, 56) if not night else (15, 45, 43),
+                pygame.draw.rect(layer, (255, 205, 91), (x + 8, wy, 3, 5))
+    pygame.draw.rect(layer, (30, 83, 56) if not night else (15, 45, 43),
                      (0, ROAD_TOP, WIDTH, HEIGHT - ROAD_TOP))
-    # Palm silhouettes
     for x in (48, 1015):
         base_y = ROAD_TOP + 50
-        pygame.draw.line(surface, (20, 58, 43), (x, base_y), (x + 4, base_y - 85), 7)
+        pygame.draw.line(layer, (20, 58, 43), (x, base_y), (x + 4, base_y - 85), 7)
         for angle in (-150, -115, -80, -45, -10):
             end_x = x + 4 + math.cos(math.radians(angle)) * 43
             end_y = base_y - 85 + math.sin(math.radians(angle)) * 24
-            pygame.draw.line(surface, (24, 73, 48), (x + 4, base_y - 85), (end_x, end_y), 5)
-
+            pygame.draw.line(layer, (24, 73, 48), (x + 4, base_y - 85), (end_x, end_y), 5)
+    BACKGROUND_CACHE[key] = layer
+    surface.blit(layer, (0, 0))
 def draw_road(surface, distance, night):
     left_top, right_top = road_edges(ROAD_TOP)
     left_bottom, right_bottom = road_edges(HEIGHT)
