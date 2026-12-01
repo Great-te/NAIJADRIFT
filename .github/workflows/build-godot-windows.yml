@@ -1,0 +1,63 @@
+name: Build NAIJA DRIFT 3D for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "godot/**"
+      - ".github/workflows/build-godot-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot
+        shell: pwsh
+        run: |
+          $version = "4.4.1"
+          $url = "https://github.com/godotengine/godot/releases/download/$version-stable/Godot_v$($version)-stable_win64_console.exe.zip"
+          Invoke-WebRequest -Uri $url -OutFile godot.zip
+          Expand-Archive godot.zip -DestinationPath godot-bin
+          $godot = Get-ChildItem godot-bin -Filter "*console.exe" | Select-Object -First 1
+          if (-not $godot) { throw "Godot console executable not found" }
+          Move-Item $godot.FullName "$PWD/godot-console.exe"
+
+      - name: Download export templates
+        shell: pwsh
+        run: |
+          $version = "4.4.1"
+          $url = "https://github.com/godotengine/godot/releases/download/$version-stable/Godot_v$($version)-stable_export_templates.tpz"
+          Invoke-WebRequest -Uri $url -OutFile templates.tpz
+          New-Item -ItemType Directory -Force "$env:APPDATA/Godot/export_templates/$version.stable" | Out-Null
+          tar -xf templates.tpz -C "$env:APPDATA/Godot/export_templates/$version.stable"
+          if (Test-Path "$env:APPDATA/Godot/export_templates/$version.stable/templates") {
+            Get-ChildItem "$env:APPDATA/Godot/export_templates/$version.stable/templates" | Move-Item -Destination "$env:APPDATA/Godot/export_templates/$version.stable"
+            Remove-Item "$env:APPDATA/Godot/export_templates/$version.stable/templates" -Recurse -Force
+          }
+
+      - name: Export Windows executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          & "$PWD/godot-console.exe" --headless --path "$PWD/godot" --export-release "Windows Desktop" "$PWD/build/NAIJA-DRIFT-3D.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
+
+      - name: Package game
+        shell: pwsh
+        run: |
+          Copy-Item README.md build/README.txt
+          Compress-Archive -Path build/* -DestinationPath NAIJA-DRIFT-3D-Windows.zip -Force
+
+      - name: Upload playable Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NAIJA-DRIFT-3D-Windows
+          path: NAIJA-DRIFT-3D-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
