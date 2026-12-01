@@ -1,9 +1,27 @@
 # NAIJA DRIFT 🇳🇬
 ### Nigerian Street Racing — Great Media Enterprise
 
-A lightweight, offline-first arcade driving game inspired by Nigerian roads. Built with Python and Pygame for Windows PCs.
+A Nigerian street-racing game by Great Media Enterprise. The repository contains the original Python/Pygame arcade edition and a new Godot 4 3D edition under `godot/`.
 
-## Current playable build
+## Godot 4 3D edition (new)
+
+The new 3D project is in the `godot/` folder. It introduces a third-person chase camera, 3D road and Lagos-inspired buildings, modeled cars, traffic, nitro, coins, collisions and a speed HUD. It uses Godot's Compatibility renderer to target a wider range of Windows graphics hardware.
+
+### Run the 3D edition
+
+1. Install **Godot 4.x Standard** for Windows from https://godotengine.org/download/windows/.
+2. Download this repository ZIP and extract it.
+3. Open Godot, choose **Import**, and select `godot/project.godot`.
+4. Press **F6** or **F5** to run the game.
+5. Press **Enter** to start.
+
+Controls: Arrow keys to drive and steer, Space for nitro, C to switch chase/cockpit camera, and P or Escape to pause.
+
+The 3D edition is an early playable foundation built with procedural 3D geometry. It is not yet a photorealistic or commercial-quality racing game; detailed licensed car models, road textures, audio, and further physics work are still needed for that level of realism.
+
+## Original Python/Pygame edition
+
+The original 2.5D edition remains available at the repository root. Use the instructions below to run it.
 
 - Pseudo-3D perspective highway with animated road markings
 - Nigerian traffic: Danfo buses, Keke tricycles, Okada motorcycles, cars and trailers
@@ -24,7 +42,7 @@ A lightweight, offline-first arcade driving game inspired by Nigerian roads. Bui
 
 Python 3.15 is currently too new for the Pygame Windows wheel used by this project. Use Python 3.12 for the easiest setup.
 
-## Run on Windows
+### Run the Python edition on Windows
 
 1. Install Python from https://www.python.org/downloads/release/python-31210/ (install the Windows 64-bit installer).
 2. Download or clone this repository.
@@ -58,7 +76,8 @@ The game uses procedural vector graphics and does not download large assets. It 
 
 ## Project structure
 
-- `main.py` — game, rendering, controls and local save system
+- `godot/` — Godot 4 3D edition (open `godot/project.godot`)
+- `main.py` — original Python/Pygame game, rendering, controls and local save system
 - `requirements.txt` — Python dependency
 - `run_game.bat` — Windows launch helper
 - `data/` — created automatically for local high-score data
