@@ -12,7 +12,8 @@ WIDTH, HEIGHT = 1100, 720
 FPS = 60
 ROAD_TOP = 175
 ROAD_BOTTOM = HEIGHT + 35
-SAVE_DIR = Path(__file__).resolve().parent / "data"
+APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+SAVE_DIR = APP_DIR / "data"
 SAVE_FILE = SAVE_DIR / "highscore.json"
 
 pygame.init()
