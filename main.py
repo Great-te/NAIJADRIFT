@@ -273,6 +273,7 @@ class Game:
         self.shake = 0
         self.particles = []
         self.last_score_saved = False
+        self.camera_mode = 0  # 0 = normal car, 1 = big car, 2 = first-person (car hidden)
 
     def play_tone(self, freq, dur=.1, vol=.16, slide=0):
         if self.sound:
@@ -314,15 +315,21 @@ class Game:
         self.elapsed += dt
         self.level = 1 + int(self.distance // 850)
         night = self.level >= 4
-        target = self.max_speed
-        if keys[pygame.K_s] or keys[pygame.K_DOWN]:
-            target = 85
-        if keys[pygame.K_w] or keys[pygame.K_UP]:
-            self.speed = min(self.max_speed, self.speed + 145*dt)
-        else:
-            self.speed = min(self.speed, 145 + 22*self.level)
-        if keys[pygame.K_s] or keys[pygame.K_DOWN]:
-            self.speed = max(65, self.speed - 190*dt)
+        # Arrow-key driving: UP accelerates, DOWN reverses.
+        if keys[pygame.K_UP]:
+            if self.speed < 0:
+                self.speed = min(0, self.speed + 240*dt)
+            else:
+                self.speed = min(self.max_speed, self.speed + 145*dt)
+        elif keys[pygame.K_DOWN]:
+            if self.speed > 0:
+                self.speed = max(0, self.speed - 260*dt)
+            else:
+                self.speed = max(-90, self.speed - 120*dt)
+        elif self.speed > 0:
+            self.speed = max(0, self.speed - 12*dt)
+        elif self.speed < 0:
+            self.speed = min(0, self.speed + 12*dt)
         self.nitro_active = (keys[pygame.K_SPACE] and self.nitro > 0 and self.speed > 80)
         if self.nitro_active:
             self.speed = min(340, self.speed + 210*dt)
@@ -340,8 +347,8 @@ class Game:
             self.speed = max(60, self.speed-95*dt)
             self.score = max(0, self.score-1)
         self.player_x = max(55, min(WIDTH-55, self.player_x))
-        self.distance += self.speed * dt * .085
-        self.score += int(self.speed * dt * .12)
+        self.distance = max(0, self.distance + self.speed * dt * .085)
+        self.score += int(max(0, self.speed) * dt * .12)
         self.spawn_timer -= dt
         if self.spawn_timer <= 0:
             self.spawn_traffic()
@@ -428,11 +435,13 @@ class Game:
                 pygame.draw.polygon(screen, (75, 85, 108), [(self.player_x-25, self.player_y-70),
                     (self.player_x+25, self.player_y-70), (self.player_x+95, ROAD_TOP),
                     (self.player_x-95, ROAD_TOP)])
-            draw_vehicle(screen, self.player_x, self.player_y, "car", 1.12, (28, 147, 205), night)
+            if self.camera_mode != 2:
+                car_scale = 1.12 if self.camera_mode == 0 else 1.65
+                draw_vehicle(screen, self.player_x, self.player_y, "car", car_scale, (28, 147, 205), night)
         for p in self.particles:
             pygame.draw.circle(screen, GOLD, (int(p[0]), int(p[1])), max(1, int(p[4]*7)))
         self.draw_hud(screen)
-        text(screen, "A/D OR ←/→ STEER   W/↑ ACCELERATE   SPACE NITRO   H HORN   P PAUSE",
+        text(screen, "←/→ STEER   ↑ ACCELERATE   ↓ REVERSE   C CAMERA   SPACE NITRO   H HORN   P PAUSE",
              SMALL, (219, 225, 228), (WIDTH//2, HEIGHT-22), center=True)
         if self.crash_flash > 0:
             overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -469,7 +478,7 @@ class Game:
         text(screen, "PRESS ENTER TO DRIVE", FONT, WHITE, (WIDTH//2, 419), center=True)
         text(screen, f"PERSONAL BEST  {self.highscore:07d}", SMALL, GOLD,
              (WIDTH//2, 480), center=True)
-        text(screen, "A/D STEER  •  W ACCELERATE  •  SPACE NITRO  •  H HORN",
+        text(screen, "←/→ STEER  •  ↑ ACCELERATE  •  ↓ REVERSE  •  C CAMERA  •  SPACE NITRO",
              SMALL, MUTED, (WIDTH//2, 535), center=True)
         text(screen, "A GREAT MEDIA ENTERPRISE GAME", SMALL, (175, 190, 198),
              (WIDTH//2, 665), center=True)
@@ -505,6 +514,8 @@ while running:
                     game.state = "paused"
                 elif game.state == "paused":
                     game.state = "playing"
+            elif event.key == pygame.K_c and game.state == "playing":
+                game.camera_mode = (game.camera_mode + 1) % 3
             elif event.key == pygame.K_h and game.state == "playing":
                 game.play_tone(420, .24, .22, -35)
             elif event.key == pygame.K_m:
