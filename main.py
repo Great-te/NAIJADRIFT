@@ -255,7 +255,7 @@ class Game:
         self.player_x = WIDTH / 2
         self.player_y = HEIGHT - 125
         self.speed = 0
-        self.max_speed = 255
+        self.max_speed = 360
         self.distance = 0
         self.score = 0
         self.coins = 0
@@ -315,24 +315,24 @@ class Game:
         self.elapsed += dt
         self.level = 1 + int(self.distance // 850)
         night = self.level >= 4
-        # Arrow-key driving: UP accelerates, DOWN reverses.
+        # Faster arcade acceleration: reach cruising speed quickly with UP.
         if keys[pygame.K_UP]:
             if self.speed < 0:
-                self.speed = min(0, self.speed + 240*dt)
+                self.speed = min(0, self.speed + 320*dt)
             else:
-                self.speed = min(self.max_speed, self.speed + 145*dt)
+                self.speed = min(self.max_speed, self.speed + 260*dt)
         elif keys[pygame.K_DOWN]:
             if self.speed > 0:
-                self.speed = max(0, self.speed - 260*dt)
+                self.speed = max(0, self.speed - 340*dt)
             else:
-                self.speed = max(-90, self.speed - 120*dt)
+                self.speed = max(-90, self.speed - 150*dt)
         elif self.speed > 0:
-            self.speed = max(0, self.speed - 12*dt)
+            self.speed = max(0, self.speed - 18*dt)
         elif self.speed < 0:
-            self.speed = min(0, self.speed + 12*dt)
+            self.speed = min(0, self.speed + 18*dt)
         self.nitro_active = (keys[pygame.K_SPACE] and self.nitro > 0 and self.speed > 80)
         if self.nitro_active:
-            self.speed = min(340, self.speed + 210*dt)
+            self.speed = min(480, self.speed + 360*dt)
             self.nitro = max(0, self.nitro - 34*dt)
         else:
             self.nitro = min(100, self.nitro + 8*dt)
