@@ -21,12 +21,12 @@ jobs:
         shell: pwsh
         run: |
           $version = "4.4.1"
-          $url = "https://github.com/godotengine/godot/releases/download/$version-stable/Godot_v$($version)-stable_win64_console.exe.zip"
+          $url = "https://github.com/godotengine/godot/releases/download/$version-stable/Godot_v$($version)-stable_win64.exe.zip"
           Invoke-WebRequest -Uri $url -OutFile godot.zip
           Expand-Archive godot.zip -DestinationPath godot-bin
-          $godot = Get-ChildItem godot-bin -Filter "*console.exe" | Select-Object -First 1
-          if (-not $godot) { throw "Godot console executable not found" }
-          Move-Item $godot.FullName "$PWD/godot-console.exe"
+          $godot = Get-ChildItem godot-bin -Filter "Godot*.exe" | Select-Object -First 1
+          if (-not $godot) { throw "Godot executable not found" }
+          Move-Item $godot.FullName "$PWD/godot.exe"
 
       - name: Download export templates
         shell: pwsh
@@ -45,7 +45,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
-          & "$PWD/godot-console.exe" --headless --path "$PWD/godot" --export-release "Windows Desktop" "$PWD/build/NAIJA-DRIFT-3D.exe"
+          & "$PWD/godot.exe" --headless --path "$PWD/godot" --export-release "Windows Desktop" "$PWD/build/NAIJA-DRIFT-3D.exe"
           if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
 
       - name: Package game
