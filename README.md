@@ -7,7 +7,8 @@ A lightweight, offline-first arcade driving game inspired by Nigerian roads. Bui
 
 - Pseudo-3D perspective highway with animated road markings
 - Nigerian traffic: Danfo buses, Keke tricycles, Okada motorcycles, cars and trailers
-- Player vehicle with steering, acceleration, braking and nitro boost
+- Player vehicle with arrow-key steering, forward acceleration, reverse driving and nitro boost
+- Three camera views: normal car, big car view and first-person view with the car hidden
 - Collision detection, lives, temporary crash protection and score
 - Coins, speed HUD, level progression and locally saved high score
 - Day/night progression and Lagos-inspired roadside scenery
@@ -38,10 +39,11 @@ py main.py
 
 | Key | Action |
 |---|---|
-| A / Left Arrow | Steer left |
-| D / Right Arrow | Steer right |
-| W / Up Arrow | Accelerate |
-| S / Down Arrow | Brake |
+| Up Arrow | Accelerate / drive forward |
+| Down Arrow | Brake, then reverse |
+| Left Arrow | Steer left |
+| Right Arrow | Steer right |
+| C | Cycle camera: normal car → big car → first-person (car hidden) |
 | Space | Nitro boost |
 | H | Horn |
 | P / Escape | Pause / resume |
