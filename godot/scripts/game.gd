@@ -330,7 +330,8 @@ func _update_traffic(delta: float) -> void:
 			traffic.erase(vehicle)
 
 func _spawn_traffic_car() -> void:
-	var lane_x := [-5.7, -1.9, 1.9, 5.7][rng.randi_range(0, 3)]
+	var lane_positions: Array[float] = [-5.7, -1.9, 1.9, 5.7]
+	var lane_x: float = lane_positions[rng.randi_range(0, 3)]
 	var colors := [Color(0.82, 0.08, 0.055), Color(0.9, 0.68, 0.08), Color(0.12, 0.5, 0.28), Color(0.75, 0.78, 0.8), Color(0.08, 0.24, 0.62)]
 	var vehicle := _make_car(colors[rng.randi_range(0, colors.size()-1)], rng.randf_range(0.82, 1.12))
 	vehicle.position = Vector3(lane_x, 0, -100.0)
@@ -348,7 +349,8 @@ func _update_pickups(delta: float) -> void:
 		mesh.height = 0.12
 		coin.mesh = mesh
 		coin.material_override = _mat(Color(1.0, 0.68, 0.05), 0.7, 0.2)
-		coin.position = Vector3([-5.7, -1.9, 1.9, 5.7][rng.randi_range(0, 3)], 1.1, -90.0)
+		var coin_lanes: Array[float] = [-5.7, -1.9, 1.9, 5.7]
+		coin.position = Vector3(coin_lanes[rng.randi_range(0, 3)], 1.1, -90.0)
 		add_child(coin)
 		pickups.append(coin)
 		coin_clock = rng.randf_range(2.2, 3.8)
