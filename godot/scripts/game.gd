@@ -164,8 +164,8 @@ func _make_car(color: Color, scale_factor := 1.0, is_player := false) -> Node3D:
 	var chrome := _mat(Color(0.55, 0.61, 0.65), 0.8, 0.2)
 	_box(car, Vector3(2.05, 0.62, 4.25) * scale_factor, Vector3(0, 0.78, 0), body_mat, "CarBody")
 	_box(car, Vector3(1.55, 0.72, 2.0) * scale_factor, Vector3(0, 1.38, -0.25) * scale_factor, body_mat, "Cabin")
-	_box(car, Vector3(1.42, 0.52, 0.055) * scale_factor, Vector3(0, 1.42, 0.79) * scale_factor, glass_mat, "FrontWindshield")
-	_box(car, Vector3(1.42, 0.5, 0.055) * scale_factor, Vector3(0, 1.42, -1.27) * scale_factor, glass_mat, "RearWindow")
+	_box(car, Vector3(1.42, 0.52, 0.055) * scale_factor, Vector3(0, 1.42, -0.79) * scale_factor, glass_mat, "FrontWindshield")
+	_box(car, Vector3(1.42, 0.5, 0.055) * scale_factor, Vector3(0, 1.42, 1.27) * scale_factor, glass_mat, "RearWindow")
 	for side in [-1.0, 1.0]:
 		_box(car, Vector3(0.055, 0.48, 0.82) * scale_factor, Vector3(side * 0.79, 1.42, -0.24) * scale_factor, glass_mat, "SideWindow")
 		for axle in [-1.0, 1.0]:
@@ -173,8 +173,8 @@ func _make_car(color: Color, scale_factor := 1.0, is_player := false) -> Node3D:
 			wheel.name = "Tyre"
 			var rim := _cylinder(car, 0.22 * scale_factor, 0.295 * scale_factor, Vector3(side * 1.025, 0.48, axle * 1.35) * scale_factor, chrome)
 			rim.name = "AlloyWheel"
-		_box(car, Vector3(0.34, 0.18, 0.08) * scale_factor, Vector3(side * 0.68, 0.82, 2.14) * scale_factor, _mat(Color(1.0, 0.88, 0.55)), "Headlight")
-		_box(car, Vector3(0.34, 0.18, 0.08) * scale_factor, Vector3(side * 0.68, 0.82, -2.14) * scale_factor, _mat(Color(0.85, 0.035, 0.025)), "TailLight")
+		_box(car, Vector3(0.34, 0.18, 0.08) * scale_factor, Vector3(side * 0.68, 0.82, -2.14) * scale_factor, _mat(Color(1.0, 0.88, 0.55)), "Headlight")
+		_box(car, Vector3(0.34, 0.18, 0.08) * scale_factor, Vector3(side * 0.68, 0.82, 2.14) * scale_factor, _mat(Color(0.85, 0.035, 0.025)), "TailLight")
 	if is_player:
 		_box(car, Vector3(1.4, 0.08, 0.16), Vector3(0, 1.78, -0.25), chrome, "RoofTrim")
 	return car
